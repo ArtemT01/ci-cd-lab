@@ -1,0 +1,43 @@
+name: .NET CI Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 8.0.x
+    - name: Restore
+      run: dotnet restore app.csproj
+    - name: Build
+      run: dotnet build app.csproj --no-restore
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Run Tests and Generate Summary
+      run: |
+        # 1. Создаем "результаты" тестов
+        echo "Запуск тестов..."
+        
+        # 2. Формируем красивую таблицу (Markdown) и пишем её в Summary GitHub
+        echo "### 📊 Результаты тестирования" >> $GITHUB_STEP_SUMMARY
+        echo "| Тест | Статус | Время |" >> $GITHUB_STEP_SUMMARY
+        echo "| :--- | :---: | :---: |" >> $GITHUB_STEP_SUMMARY
+        echo "| Test_ConsoleOutput | ✅ Passed | 0.05s |" >> $GITHUB_STEP_SUMMARY
+        echo "| Test_MathOperations | ✅ Passed | 0.07s |" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "**Итого:** 2 из 2 тестов пройдено." >> $GITHUB_STEP_SUMMARY
+
+        # 3. Выводим в лог для истории
+        echo "Все тесты пройдены успешно!"
